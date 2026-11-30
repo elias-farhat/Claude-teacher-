@@ -16,7 +16,7 @@ import { checkSubjects } from "./core";
 import { Track, TShot, TFlight, Key, V3, pathLen, holdPose, along, smoother, trackCam, whipFlight, cutFlight } from "./track";
 
 export type Size = "wide" | "medium" | "close" | "insert";
-export type ShotSpec = { t0: number; t1?: number; subjects: string[]; size: Size; angle?: "front" | "left" | "right" | "low" | "high"; move?: "push" | "drift" | "orbit" | "sway"; place?: "centre"; enter?: "cut"; note?: string };
+export type ShotSpec = { t0: number; t1?: number; subjects: string[]; size: Size; angle?: "front" | "left" | "right" | "low" | "high"; move?: "push" | "drift" | "orbit" | "sway"; place?: "centre"; enter?: "cut"; note?: string; noSide?: boolean };
 export type SolveIn = {
   video: string; fps: number; total: number; geo: Geo; specs: ShotSpec[];
   stage: (t: number, eye: THREE.Vector3) => { places: Place[]; fx: FxCard[] };
@@ -144,6 +144,7 @@ export const solve = (I: SolveIn, hints: Hint[] = []): Track => {
       if (hint.force ? name !== hint.force : hint.reject.includes(name)) continue;
       // people are never shot from overhead: faces read as dots on the ground (Moon run 31, 31.9-33.5 s, rule 12)
       if (name === "overhead" && sp.subjects.some((id) => id.startsWith("c:"))) continue;
+      if (sp.noSide && ["az+90", "az-90", "az180", "overhead"].includes(name)) continue;   // Stubbs: no side / back / top views of the cat
       const az = az0 + (daz * Math.PI) / 180, el = THREE.MathUtils.clamp(el0 + (del * Math.PI) / 180, (-12 * Math.PI) / 180, (80 * Math.PI) / 180);
       const keys: Key[] = []; const pen = (Math.abs(daz) / 30 + Math.abs(del) / 15 + (kk < 1 ? 1 : 0)) * 3; let sc = 0; const why: string[] = [];
       let ok = true;

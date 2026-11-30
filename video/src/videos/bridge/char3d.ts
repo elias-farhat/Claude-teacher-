@@ -13,7 +13,7 @@ import { Pen, Outfit, Expr, INK, SKIN, faceFront, mix } from "./toon";
 export type Rig3 = {
   o: Outfit;
   l: { mode?: string; expr?: Expr; gest?: string; k?: number; blink?: number; look?: number; headTilt?: number; tilt?: number; phase?: number };
-  x: { sideburns?: boolean; tea?: boolean; phone?: boolean; pen?: boolean; paper?: string; wings?: number; curls?: boolean; letter?: boolean; sweat?: boolean; bucket?: boolean; spear?: boolean; sword?: boolean; banner?: string; shield?: string; pan?: boolean; mittens?: string; sack?: boolean; coins?: boolean; ink?: boolean; gun?: boolean; stick?: boolean; crate?: boolean; bunny?: boolean; xeyes?: boolean; hatTilt?: number; scroll?: string; staff?: boolean; shovel?: boolean; lantern?: boolean; baboon?: string; pegs?: boolean; bottle?: boolean; hammer?: boolean; clipboard?: boolean; axe?: boolean; dropper?: boolean; cape?: string; leash?: boolean };
+  x: { sideburns?: boolean; tea?: boolean; phone?: boolean; pen?: boolean; paper?: string; wings?: number; curls?: boolean; letter?: boolean; sweat?: boolean; bucket?: boolean; spear?: boolean; sword?: boolean; banner?: string; shield?: string; pan?: boolean; mittens?: string; sack?: boolean; coins?: boolean; ink?: boolean; gun?: boolean; stick?: boolean; crate?: boolean; bunny?: boolean; xeyes?: boolean; hatTilt?: number; scroll?: string; staff?: boolean; shovel?: boolean; lantern?: boolean; baboon?: string; pegs?: boolean; bottle?: boolean; hammer?: boolean; clipboard?: boolean; axe?: boolean; dropper?: boolean; cape?: string; leash?: boolean; camera?: boolean };
 };
 type V3 = [number, number, number];
 const v = (a: V3) => new THREE.Vector3(...a);
@@ -237,7 +237,7 @@ const newspaper = (kind: string) => {
   const cv = document.createElement("canvas"); cv.width = 300; cv.height = 220; const g = cv.getContext("2d")!;
   g.fillStyle = "#f1e8d6"; g.fillRect(0, 0, 300, 220); g.strokeStyle = INK; g.lineWidth = 8; g.strokeRect(4, 4, 292, 212);
   g.fillStyle = INK; g.font = "900 40px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText(kind === "hoax" ? "HOAX!" : kind === "day1" ? "DAY 1" : kind === "list" ? "RABBITS" : kind === "contract" ? "CONTRACT" : kind === "mag" ? "WEEKLY" : kind === "rules" ? "RULES" : "THE SUN", 150, 40);
+  g.fillText(kind === "hoax" ? "HOAX!" : kind === "day1" ? "DAY 1" : kind === "list" ? "RABBITS" : kind === "contract" ? "CONTRACT" : kind === "mag" ? "WEEKLY" : kind === "rules" ? "RULES" : kind === "ballot" ? "BALLOT" : "THE SUN", 150, 40);
   g.fillRect(20, 66, 260, 5);
   if (kind === "bat") {   // the famous winged figure
     g.fillStyle = "#7a5a4a"; g.beginPath(); g.ellipse(150, 140, 16, 26, 0, 0, Math.PI * 2); g.fill();
@@ -245,6 +245,9 @@ const newspaper = (kind: string) => {
   } else if (kind === "mag") {   // a magazine cover: a white headless rooster on red
     g.fillStyle = "#c8302a"; g.fillRect(20, 76, 260, 132); g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(150, 150, 46, 34, 0, 0, Math.PI * 2); g.fill();
     g.fillRect(170, 104, 18, 30); g.fillStyle = "#f2a030"; g.fillRect(138, 182, 6, 22); g.fillRect(158, 182, 6, 22);
+  } else if (kind === "ballot") {   // a write-in ballot: STUBBS in red marker, a ticked box and a paw print
+    g.fillStyle = "#8a8070"; g.fillRect(24, 82, 150, 5); g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(26, 100, 22, 22); g.fillStyle = "#c8302a"; g.font = "italic 900 56px Georgia, serif"; g.textAlign = "center"; g.fillText("STUBBS", 160, 170, 220);
+    g.fillStyle = "#f29a3a"; g.beginPath(); g.ellipse(250, 186, 14, 11, 0, 0, Math.PI * 2); g.fill(); for (const dx of [-14, -5, 5, 14]) { g.beginPath(); g.ellipse(250 + dx, 166, 4, 5, 0, 0, Math.PI * 2); g.fill(); }
   } else if (kind === "rules") {   // the college rule book: lines of rules and a big red NO DOGS
     g.fillStyle = "#8a8070"; for (let k = 0; k < 3; k++) g.fillRect(24, 86 + k * 16, 252 - (k % 2) * 50, 5);
     g.fillStyle = "#c8302a"; g.font = "900 46px Georgia, serif"; g.fillText("NO DOGS", 150, 176); g.strokeStyle = "#c8302a"; g.lineWidth = 5; g.strokeRect(36, 148, 228, 56);
@@ -325,7 +328,7 @@ const bannerTex = (spec: string) => {
 export class Char3D {
   g = new THREE.Group(); private head: THREE.Mesh; private headMat: THREE.MeshLambertMaterial; private body: THREE.Mesh;
   private arms: THREE.Mesh[]; private legs: THREE.Mesh[]; private hands: THREE.Mesh[]; private feet: THREE.Mesh[]; private buttons: THREE.Mesh[] = [];
-  private cup: THREE.Mesh; private phone: THREE.Mesh; private top: THREE.Group | null = null; private topKey = "";
+  private cup: THREE.Mesh; private phone: THREE.Mesh; private apronG: THREE.Group; private apronMat: THREE.MeshLambertMaterial; private camG: THREE.Group; private top: THREE.Group | null = null; private topKey = "";
   private bucket: THREE.Group; private spear: THREE.Group; private sword: THREE.Group; private banner: THREE.Group; private bannerMat: THREE.MeshLambertMaterial; private shield: THREE.Mesh; private shieldMat: THREE.MeshLambertMaterial;
   private pan: THREE.Group; private sack: THREE.Mesh; private coins: THREE.Group; private ink: THREE.Mesh;
   private gun: THREE.Group; private stick: THREE.Mesh; private crate: THREE.Group; private bunny: THREE.Mesh;
@@ -345,6 +348,16 @@ export class Char3D {
     for (let i = 0; i < 3; i++) this.buttons.push(add(new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), mat("#c9a04a"))));
     this.cup = add(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.035, 0.07, 14), mat("#f4f1ea")));
     this.phone = add(new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.13, 0.015), mat("#2a2a33")));
+    // Stubbs short: a store apron (bib, neck strap, pocket) over the bean body, and a tourist's camera (body + lens)
+    this.apronMat = twoTone(new THREE.MeshLambertMaterial({ color: "#ffffff" })) as THREE.MeshLambertMaterial;
+    this.apronG = add(new THREE.Group());
+    { const bib = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.5, 0.02), this.apronMat); bib.position.set(0, 0.8, 0); this.apronG.add(bib);
+      const pk = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.012), mat("#ffd9a0")); pk.position.set(0, 0.7, 0.014); this.apronG.add(pk);
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.025, 0.02), mat("#d8d0c0")); st.position.set(0, 1.07, -0.0); this.apronG.add(st); }
+    this.camG = add(new THREE.Group());
+    { const cb = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.07), mat("#2a2a33")); this.camG.add(cb);
+      const ln = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.04, 0.05, 14).rotateX(Math.PI / 2), mat("#6a6a78")); ln.position.set(0, 0, 0.06); this.camG.add(ln);
+      const gl = new THREE.Mesh(new THREE.CircleGeometry(0.028, 12), mat("#9ac4e8")); gl.position.set(0, 0, 0.086); this.camG.add(gl); }
     this.paper = add(new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.25), paperMat("plain")));
     this.letter = add(new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.006), mat("#f2e6c8")));
     this.quill = add(new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.26, 6).translate(0, 0.13, 0), mat("#f4f1ea")));
@@ -501,6 +514,8 @@ export class Char3D {
       w.position.set(side * 0.12, 1.02 + dy + bob, -0.12); w.scale.set(side, 1, 1); w.rotation.set(0, side * 0.35, side * (0.15 + a)); });
     // props in the right hand
     this.cup.visible = !!x.tea; if (x.tea) this.cup.position.set(AR[2][0], AR[2][1] + 0.05 + dy, AR[2][2] + 0.02);
+    this.apronG.visible = !!o.apron; if (o.apron) { this.apronMat.color.set(o.apron); this.apronG.position.set(0, dy + bob, 0.178 * (stout ? 1.0 : 0.95)); }
+    this.camG.visible = !!x.camera; if (x.camera) { this.camG.position.set(AR[2][0], AR[2][1] + 0.06 + dy, AR[2][2] + 0.04); this.camG.rotation.set(-0.15, 0, 0); }
     this.phone.visible = !!x.phone; if (x.phone) { this.phone.position.set(AR[2][0], AR[2][1] + 0.07 + dy, AR[2][2] + 0.02); this.phone.rotation.set(-0.2, 0, 0); }
     // medieval props
     const two2 = Math.abs(hR[0] - hL[0]) < 0.4;
