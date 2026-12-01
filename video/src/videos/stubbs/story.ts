@@ -57,8 +57,9 @@ export const stubbsAt = (t: number): StubbsPose => {
   if (t < wt(2) - LD) return { ...base, blink: blink(1), wave: 0.65 + 0.35 * Math.sin(t * 5), meow: Math.max(pulse(t, wt(1, "cat") - 0.05, 0.5), pulse(t, wt(1, "mayor") - 0.05, 0.5)) };
   if (t < wt(3) - LD) return { ...base, visible: false };
   if (t < wt(5) - LD) {   // lines 3-4: the orange kitten in the box, then in Lauri's arms (positions come from lauriBox in stage.ts / world.ts)
-    const L = lauriHand(t), turn = t >= wt(3, "had") - 0.1 && t < wt(4) - LD ? smooth((t - wt(3, "had") + 0.1) / 0.5) : 0;
-    return { ...base, p: L, yaw: 0.25 + Math.PI * turn, scale: t < wt(4) - LD ? 0.62 : 0.7, blink: blink(2), meow: t > wt(4, "Stubbs") - 0.05 ? pulse(t, wt(4, "Stubbs") - 0.05, 0.5) : 0, sash: false, tag: t >= wt(4) - LD };
+    const L = lauriHand(t).clone(), low = t >= wt(4, "Stubbs") - LD, turn = t >= wt(3, "had") - 0.1 && t < wt(4) - LD ? smooth((t - wt(3, "had") + 0.1) / 0.5) : 0;
+    if (low) L.y -= 0.12;   // "Stubbs": the box is held lower and he sits deeper in it, so Lauri's face shows
+    return { ...base, p: L, yaw: 0.25 + Math.PI * turn, scale: t < wt(4) - LD ? 0.62 : low ? 0.6 : 0.7, blink: blink(2), meow: t > wt(4, "Stubbs") - 0.05 ? pulse(t, wt(4, "Stubbs") - 0.05, 0.5) : 0, sash: false, tag: t >= wt(4) - LD };
   }
   if (t < wt(6) - LD) return { ...base, visible: false };
   if (t < wt(7) - LD) {   // line 6: crowned on the podium; the sash goes on at "won"
@@ -67,7 +68,7 @@ export const stubbsAt = (t: number): StubbsPose => {
   }
   if (t < wt(8) - LD) {   // line 7: at work: napping, greeted, adored (purring)
     const nap = t >= wt(7, "Napping") - 0.1 && t < wt(7, "Greeting") + 0.15, adored = t >= wt(7, "Being") - LD;
-    return { ...base, mode: nap ? "nap" : "sit", blink: adored ? 0.85 : blink(4), meow: pulse(t, wt(7, "Greeting") + 0.1, 0.5), bob: adored ? t * 3.2 : t, wave: t >= wt(7, "tourists") - 0.2 && !adored ? 0.5 + 0.4 * Math.sin(t * 5) : 0 };
+    return { ...base, p: adored ? CAT_SPOT.clone().add(V3v(0, 0, 0.55)) : base.p, mode: nap ? "nap" : "sit", blink: adored ? 0.85 : blink(4), meow: pulse(t, wt(7, "Greeting") + 0.1, 0.5), bob: adored ? t * 3.2 : t, wave: t >= wt(7, "tourists") - 0.2 && !adored ? 0.5 + 0.4 * Math.sin(t * 5) : 0 };
   }
   if (t < wt(9) - LD) return { ...base, visible: false };
   if (t < wt(10) - LD) return { ...base, p: STUB_STAMP.clone(), scale: 1.2, stamp: stampK(t), blink: 0, meow: 0 };
@@ -83,8 +84,10 @@ export const setFaceCam = (v: THREE.Vector3) => { FACE_CAM.copy(v); };
 export const lauriHand = (t: number) => {
   if (t < wt(3, "found") - LD) return V3v(LAURI_AT.x + 1.0, 0.05, LAURI_AT.z + 0.5);   // the box on the snow at her feet
   const f = FACE_CAM.clone().sub(LAURI_AT).setY(0); if (f.lengthSq() < 1e-6) f.set(0, 0, 1); f.normalize();
-  return LAURI_AT.clone().addScaledVector(f, 0.5).setY(t < wt(4) - LD ? 0.6 : 0.68);   // between her and the camera, at her belly (her face stays clear above the kittens)
+  return LAURI_AT.clone().addScaledVector(f, 0.5).setY(t < wt(4) - LD ? 0.6 : t < wt(4, "Stubbs") - LD ? 0.68 : 0.5);   // between her and the camera, at her belly (her face stays clear above the kittens)
 };
+/** frames re-rendered on top of run 53 (shots 10, 18, 20, 27-28): the cat stands ON the counter / in the box there. Everything else keeps run 53's look so the spliced chunks match. */
+export const GROUNDED = (t: number) => (t >= 20.222 && t < 21.58) || (t >= 32.63 && t < 33.51) || (t >= 34.83 && t < 36.59) || t >= 44.355;
 export const busX = (t: number) => {
   const t0 = wt(8) - 0.5;
   if (t < t0 - 0.5) return -90;

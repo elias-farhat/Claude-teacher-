@@ -46,8 +46,8 @@ CRITICAL: 0
 warnings: 0 frames in 0 ranges (list in camera_report.txt)
 
 Loop:
-  round 1: 38 frames with CRITICAL failures in 4 shots (3, 7, 12, 19)
-  round 2: 29 frames with CRITICAL failures in 1 shots (12)
+  round 1: 71 frames with CRITICAL failures in 5 shots (3, 7, 12, 19, 20)
+  round 2: 82 frames with CRITICAL failures in 2 shots (12, 20)
   round 3: 0 frames with CRITICAL failures in 0 shots
   assembled the best round of every shot: 0 frames with CRITICAL failures
 
@@ -62,7 +62,7 @@ Shots (candidate chosen, score):
   shot  7   14.86- 16.24 s  medium base (score 0)
   shot  8   16.24- 19.06 s  medium base (score 0)
   shot  9   19.06- 20.22 s  medium base (score 0)
-  shot 10   20.22- 21.58 s  medium az+30 (score 3)
+  shot 10   20.22- 21.58 s  medium base (score 0)
   shot 11   21.58- 22.78 s  wide   az+30 high (score 28: 1/5 blocked)
   shot 12   22.78- 23.76 s  medium az+60 (score 72: 1/5 blocked, 2/5 blocked)
   shot 13   23.76- 24.76 s  wide   base (score 0)
@@ -72,14 +72,14 @@ Shots (candidate chosen, score):
   shot 17   29.45- 32.63 s  wide   base (score 0)
   shot 18   32.63- 33.51 s  wide   base (score 0)
   shot 19   33.51- 34.83 s  wide   az+30 (score 3)
-  shot 20   34.83- 36.59 s  wide   az+60 (score 6)
+  shot 20   34.83- 36.59 s  medium base (score 0)
   shot 21   36.59- 37.45 s  wide   track az+60 (score 6)
   shot 22   37.45- 38.41 s  wide   az+60 (score 6)
   shot 23   38.41- 40.21 s  wide   lower (score 2)
   shot 24   40.21- 41.31 s  wide   base (score 0)
   shot 25   41.31- 42.63 s  wide   base (score 0)
   shot 26   42.63- 44.35 s  wide   az+30 (score 3)
-  shot 27   44.35- 45.21 s  wide   az+30 (score 3)
+  shot 27   44.35- 45.21 s  wide   base (score 0)
   shot 28   45.21- 47.70 s  wide   az+30 (score 3)
 
 Flights:

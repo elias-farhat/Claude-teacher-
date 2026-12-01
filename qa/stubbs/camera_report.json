@@ -4,10 +4,10 @@
  "pass": true,
  "criticalFrames": 0,
  "warningFrames": 0,
- "seconds": 29.647,
+ "seconds": 26.982,
  "history": [
-  "round 1: 38 frames with CRITICAL failures in 4 shots (3, 7, 12, 19)",
-  "round 2: 29 frames with CRITICAL failures in 1 shots (12)",
+  "round 1: 71 frames with CRITICAL failures in 5 shots (3, 7, 12, 19, 20)",
+  "round 2: 82 frames with CRITICAL failures in 2 shots (12, 20)",
   "round 3: 0 frames with CRITICAL failures in 0 shots",
   "assembled the best round of every shot: 0 frames with CRITICAL failures"
  ],

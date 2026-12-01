@@ -15,7 +15,7 @@ export const SHOT_SPECS: ShotSpec[] = ([
   { t0: land(3, "parking"), subjects: ["c:lauri", "w:box"], size: "medium", move: "orbit", enter: "cut", note: "3 in her parking lot" },
   { t0: wtn(3, "One", 1) - 2 / 30, subjects: ["c:lauri", "w:stubbs"], size: "medium", move: "push", enter: "cut", note: "3 one little orange kitten had no tail (he turns round)" },
   { t0: land(4), subjects: ["c:lauri", "w:stubbs"], size: "medium", move: "push", enter: "cut", note: "4 his name? (the kitten in her arms, name tag)" },
-  { t0: land(4, "Stubbs"), subjects: ["c:lauri", "w:stubbs"], size: "medium", angle: "low", move: "drift", enter: "cut", note: "4 Stubbs" },
+  { t0: land(4, "Stubbs"), subjects: ["c:lauri", "w:stubbs"], size: "medium", move: "drift", enter: "cut", note: "4 Stubbs" },
   { t0: land(5), subjects: ["w:posters", "?c:voter0"], size: "wide", move: "push", enter: "cut", note: "5 the story goes (the two candidate posters)" },
   { t0: land(5, "didn't"), subjects: ["c:voter0", "c:voter1"], size: "medium", move: "push", enter: "cut", note: "5 the town didn't like the people running (frowns)" },
   { t0: land(5, "running"), subjects: ["w:posters", "?c:voter2", "?c:voter3"], size: "wide", move: "drift", enter: "cut", note: "5 for mayor (the scowling posters)" },
@@ -25,7 +25,7 @@ export const SHOT_SPECS: ShotSpec[] = ([
   { t0: land(7), subjects: ["w:stubbs", "?c:lauri"], size: "wide", move: "push", enter: "cut", note: "7 every day Mayor Stubbs went to work at the general store" },
   { t0: land(7, "Napping"), subjects: ["w:stubbs"], size: "wide", move: "drift", enter: "cut", note: "7 napping" },
   { t0: land(7, "Greeting"), subjects: ["w:stubbs", "?c:tour0", "?c:tour1"], size: "wide", move: "push", enter: "cut", note: "7 greeting tourists" },
-  { t0: land(7, "Being"), subjects: ["w:stubbs", "?c:tour0"], size: "wide", move: "push", enter: "cut", note: "7 being adored (purring, pets)" },
+  { t0: land(7, "Being"), subjects: ["w:stubbs", "c:tour0", "?c:tour1"], size: "wide", place: "centre", move: "push", enter: "cut", note: "7 being adored (purring, pets)" },
   { t0: land(8), subjects: ["w:bus"], size: "wide", move: "push", enter: "cut", note: "8 people came from all over the world (the tour bus pulls up)" },
   { t0: land(8, "all"), subjects: ["c:tourist2"], size: "wide", move: "drift", enter: "cut", note: "8 from all over the world (tourists with cameras)" },
   { t0: land(8, "just"), subjects: ["c:tourist4", "?c:tourist3", "?c:tourist5"], size: "wide", move: "push", enter: "cut", note: "8 just to meet him (the queue)" },
@@ -34,4 +34,4 @@ export const SHOT_SPECS: ShotSpec[] = ([
   { t0: wtn(9, "No", 2) - 2 / 30, subjects: ["w:stubbs"], size: "wide", angle: "left", move: "push", enter: "cut", note: "9 no taxes raised (stamp three, smug)" },
   { t0: land(10), subjects: ["w:stubbs", "?c:folk1"], size: "wide", move: "push", enter: "cut", note: "10 honestly? (the sunset behind him)" },
   { t0: land(10, "Best"), subjects: ["w:stubbs", "?c:folk1", "?c:folk2"], size: "wide", move: "drift", enter: "cut", note: "10 best mayor in America (the town applauds)" },
-]).map((s) => ({ ...s, noSide: true }));
+] as ShotSpec[]).map((s) => ({ ...s, noSide: true }));

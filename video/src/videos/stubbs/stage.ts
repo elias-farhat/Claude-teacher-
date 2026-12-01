@@ -62,7 +62,7 @@ const lot = (t: number, s: Stage) => {
   if (!between(t, wt(3) - LEAD, wt(5) - LEAD)) return;
   const found = after(t, 3, "found"), name = after(t, 4, 0);
   const l: Look = !found ? { expr: "smile", gest: "hang", blink: blinkAt(t, 3), headTilt: 4, look: 1 }
-    : name ? { expr: "laugh", gest: "palm", blink: blinkAt(t, 3), headTilt: -8, look: 0 }
+    : name ? { expr: "laugh", gest: after(t, 4, "Stubbs") ? "hug" : "palm", blink: blinkAt(t, 3), headTilt: -8, look: 0 }
     : { expr: after(t, 3, "kittens") ? "grin" : "shock", gest: "palm", blink: blinkAt(t, 3), headTilt: 6, look: 0 };
   s.places.push(P("lauri", LAURI, l, {}, LAURI_AT, { turn: 0 }));
   // two shop regulars wave from the shed door in the background (the lot is not empty)
@@ -91,10 +91,14 @@ const work = (t: number, s: Stage) => {
   if (!between(t, wt(7) - LEAD, wt(8) - LEAD)) return;
   const greet = after(t, 7, "Greeting"), adored = after(t, 7, "Being");
   s.places.push(P("lauri", LAURI, { expr: "smile", gest: adored ? "clap" : "palm", k: q((t * 1.3) % 1, 8), blink: blinkAt(t, 3), headTilt: -4, look: 0 }, {}, ST(-3.6, 0, -5.4), { turn: 0.1 }));
-  if (greet) {
+  if (greet && !adored) {
     [[-1.2, 0], [1.2, 1]].forEach(([dx, i], k) => s.places.push(P(`tour${i}`, TOURIST(i), {
-      expr: adored ? "laugh" : "grin", gest: k === 0 && !adored ? "tip" : adored ? "palm" : "wave", k: q((t * 1.4 + k * 0.25) % 1, 8), blink: blinkAt(t, 70 + k), headTilt: k % 2 ? 6 : -6, look: dx < 0 ? 1 : -1 },
+      expr: "grin", gest: k === 0 ? "tip" : "wave", k: q((t * 1.4 + k * 0.25) % 1, 8), blink: blinkAt(t, 70 + k), headTilt: k % 2 ? 6 : -6, look: dx < 0 ? 1 : -1 },
       k === 0 ? { camera: true } : {}, ST(dx, 0, -1.0 - (k >> 1) * 0.5), { turn: dx < 0 ? 0.2 : -0.2 })));
+  }
+  if (adored) {   // Stubbs has stepped to the counter edge: one tourist strokes him, the other photographs the purr
+    s.places.push(P("tour0", TOURIST(0), { expr: "laugh", gest: "point", k: q((t * 1.4) % 1, 8), blink: blinkAt(t, 70), headTilt: -6, look: 1 }, {}, ST(-0.95, 0, -1.85), { turn: 0.15 }));
+    s.places.push(P("tour1", TOURIST(1), { expr: "laugh", gest: "tip", k: q((t * 1.4 + 0.25) % 1, 8), blink: blinkAt(t, 71), headTilt: 6, look: -1 }, { camera: true }, ST(1.5, 0, -1.2), { turn: -0.2 }));
   }
   fill(s, ST(0, 0, -1.4), 1.3);
 };

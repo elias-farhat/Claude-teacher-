@@ -16,7 +16,7 @@ import { quality } from "../../quality";
 import type { Lamp } from "../rats/hanoi";
 import { buildSets, Sets, SET_KIT } from "./sets";
 import { LOOKS, Look, LAMP } from "./looks";
-import { SHOTS, camAt, Cam, FPS, stubbsAt, lauriHand, busX, wt, T_POP } from "./story";
+import { SHOTS, camAt, Cam, FPS, stubbsAt, lauriHand, busX, wt, T_POP, GROUNDED } from "./story";
 import { ROAD_Z, PODIUM, IN } from "./layout";
 import { buildCat, poseCat, Cat } from "./cat";
 import { stage, Stage } from "./stage";
@@ -113,7 +113,7 @@ export class StubbsWorld {
     void cam;
     const S = this.sets;
     const sp = stubbsAt(t);
-    poseCat(this.stubbs, { p: sp.p, yaw: sp.yaw, scale: sp.scale, mode: sp.mode, blink: sp.blink, meow: sp.meow, wave: sp.wave, stamp: sp.stamp, sash: sp.sash, tag: sp.tag, bob: sp.bob, visible: sp.visible });
+    poseCat(this.stubbs, { p: sp.p, yaw: sp.yaw, scale: sp.scale, mode: sp.mode, blink: sp.blink, meow: sp.meow, wave: sp.wave, stamp: sp.stamp, sash: sp.sash, tag: sp.tag, bob: sp.bob, grounded: GROUNDED(t), visible: sp.visible });
     // line 3-4: the box of kittens on the snow, then in Lauri's arms; the three other kittens round Stubbs
     const boxOn = t >= wt(3) - 0.07 && t < wt(5) - 0.07, bp = lauriHand(t);
     S.kitBox.visible = boxOn;
@@ -121,7 +121,7 @@ export class StubbsWorld {
       const held = t >= wt(3, "found") - 0.07;
       S.kitBox.position.set(bp.x, held ? bp.y - 0.12 : bp.y - 0.05, bp.z); S.kitBox.rotation.y = held ? 0.35 : 0.3;
       const off: [number, number][] = [[-0.2, -0.1], [0.2, -0.12], [0.0, 0.14]];
-      this.kits.forEach((k, i) => poseCat(k, { p: new THREE.Vector3(bp.x + off[i][0] * Math.cos(0.35) + off[i][1] * Math.sin(0.35), S.kitBox.position.y + 0.05, bp.z - off[i][0] * Math.sin(0.35) + off[i][1] * Math.cos(0.35)), yaw: 0.35 + i * 0.5 - 0.5, scale: 0.46, mode: "sit", blink: 0, bob: t * 1.5 + i, visible: true }));
+      this.kits.forEach((k, i) => poseCat(k, { p: new THREE.Vector3(bp.x + off[i][0] * Math.cos(0.35) + off[i][1] * Math.sin(0.35), S.kitBox.position.y + 0.05, bp.z - off[i][0] * Math.sin(0.35) + off[i][1] * Math.cos(0.35)), yaw: 0.35 + i * 0.5 - 0.5, scale: 0.46, mode: "sit", blink: 0, bob: t * 1.5 + i, grounded: GROUNDED(t), visible: true }));
     } else this.kits.forEach((k) => { k.g.visible = false; });
     // the tour bus pulls up along the road (line 8)
     S.bus.position.set(busX(t), 0, ROAD_Z); S.bus.visible = t >= wt(8) - 1.5 && t < wt(9) + 0.5;
@@ -238,7 +238,7 @@ export class StubbsWorld {
       gp.set(p.x, p.y, p.z, 7 * Math.sqrt(l.k));
       gc.set(l.col[0] * glowK * l.k * 0.35, l.col[1] * glowK * l.k * 0.35, l.col[2] * glowK * l.k * 0.35);
     }
-    for (const m of this.lampDots) m.visible = glowK > 0.5;
+    for (const m of this.lampDots) m.visible = glowK > 0.5 && m.position.z < -4;   // (the finale: no glow balls between the camera and Stubbs)
     // the coal ship and the gold
     const night = [LOOKS.moonlit, LOOKS.starry, LOOKS.silvery].includes(look);
     void night;
